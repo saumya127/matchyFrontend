@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+:root { --background: oklch(0.98 0.015 85); --foreground: oklch(0.24 0.035 55); --card: oklch(0.995 0.01 85); --primary: oklch(0.48 0.12 35); --primary-foreground: oklch(0.98 0.015 85); --accent: oklch(0.68 0.14 70); --muted: oklch(0.93 0.025 85); --muted-foreground: oklch(0.48 0.04 55); --border: oklch(0.87 0.035 75); }
+.dark { --background: oklch(0.18 0.025 55); --foreground: oklch(0.94 0.025 85); --card: oklch(0.23 0.03 55); --primary: oklch(0.72 0.13 70); --primary-foreground: oklch(0.2 0.03 55); --accent: oklch(0.74 0.13 35); --muted: oklch(0.29 0.03 55); --muted-foreground: oklch(0.75 0.035 85); --border: oklch(0.37 0.035 55); }
+@theme inline { --color-background: var(--background); --color-foreground: var(--foreground); --color-card: var(--card); --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground); --color-accent: var(--accent); --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground); --color-border: var(--border); }
+body { margin: 0; }
