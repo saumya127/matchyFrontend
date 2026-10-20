@@ -3,6 +3,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { Navigate, Route, Routes } from "react-router-dom";
 import HomePage from "./pages/home-page.jsx";
 import DashboardPage from "./pages/dashboard-page.jsx";
+import ConfigureKeysPage from "./pages/configure-keys-page.jsx";
+import ResumeCatalogPage from "./pages/resume-catalog-page.jsx";
+import ResumeEditorPage from "./pages/resume-editor-page.jsx";
 import { ProtectedRoute } from "./components/protected-route.jsx";
 import { saveAccessToken } from "./services/auth.js";
 import { initializeAuth } from "./store/auth-slice.js";
@@ -34,7 +37,10 @@ export default function App() {
   return <Routes>
     <Route path="/" element={<HomePage theme={theme} onToggleTheme={() => setTheme(theme === "dark" ? "light" : "dark")} />} />
     <Route element={<ProtectedRoute />}>
-      <Route path="/dashboard" element={<DashboardPage />} />
+      <Route path="/dashboard" element={<DashboardPage theme={theme} onToggleTheme={() => setTheme(theme === "dark" ? "light" : "dark")} />} />
+      <Route path="/configure-keys" element={<ConfigureKeysPage theme={theme} onToggleTheme={() => setTheme(theme === "dark" ? "light" : "dark")} />} />
+      <Route path="/resume-catalog" element={<ResumeCatalogPage theme={theme} onToggleTheme={() => setTheme(theme === "dark" ? "light" : "dark")} />} />
+      <Route path="/resume-catalog/:resumeId" element={<ResumeEditorPage theme={theme} onToggleTheme={() => setTheme(theme === "dark" ? "light" : "dark")} />} />
     </Route>
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>;
