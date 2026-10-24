@@ -26,7 +26,7 @@ export default function BuyMeACoffeePage({ theme, onToggleTheme }) {
   return (
     <main>
       <Navbar theme={theme} onToggleTheme={onToggleTheme} />
-      <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-8 sm:pt-14">
+      <div className="mx-auto max-w-4xl px-4 pt-10 sm:px-8 sm:pt-14">
         <Link to="/" className="inline-flex items-center gap-1.5 text-[13.5px] text-muted-foreground hover:text-foreground"><ArrowLeft size={15} /> Back to Matchy</Link>
         <div className="mt-6 max-w-xl border-y border-foreground py-8">
           <Coffee className="text-accent" size={24} strokeWidth={1.75} />
@@ -41,7 +41,6 @@ export default function BuyMeACoffeePage({ theme, onToggleTheme }) {
           </div>
           <p role="status" className="sr-only">{copyState === "copied" ? "UPI ID copied to clipboard." : ""}</p>
           {copyState === "failed" && <p role="alert" className="mt-2 font-mono text-[12px] text-accent">Couldn’t copy. Select the ID and copy it by hand.</p>}
-          <p className="mt-3 text-[12px] text-muted-foreground">Replace this UPI ID with your own value using <code>VITE_UPI_ID</code>.</p>
         </div>
       </div>
     </main>
