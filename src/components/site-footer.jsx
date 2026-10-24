@@ -1,4 +1,5 @@
 import { PageViewCounter } from "./page-view-counter.jsx";
+import { Link } from "react-router-dom";
 
 export function SiteFooter({ onOpenNote }) {
   return (
@@ -10,6 +11,10 @@ export function SiteFooter({ onOpenNote }) {
           Built and run by one developer.
           <span className="mx-2">·</span>
           <button type="button" onClick={onOpenNote} className="link-rule text-foreground">Read the note</button>
+          <span className="mx-2">·</span>
+          <Link to="/buy-me-a-coffee" className="link-rule text-foreground">Buy me a coffee</Link>
+          <span className="mx-2">·</span>
+          <Link to="/report-issue" className="link-rule text-foreground">Report an issue</Link>
         </p>
         <PageViewCounter />
       </div>

@@ -51,7 +51,8 @@ export function SelectContent({ className, children, position = "popper", ...pro
   );
 }
 
-export function SelectItem({ className, children, ...props }) {
+// `hint` shows next to the option in the list but not in the closed trigger, for example a count.
+export function SelectItem({ className, children, hint, ...props }) {
   return (
     <SelectPrimitive.Item
       className={cn(
@@ -66,6 +67,7 @@ export function SelectItem({ className, children, ...props }) {
         </SelectPrimitive.ItemIndicator>
       </span>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      {hint != null && <span className="ml-auto pl-4 font-mono text-[11px] text-muted-foreground">{hint}</span>}
     </SelectPrimitive.Item>
   );
 }

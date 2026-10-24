@@ -1,9 +1,12 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Plus, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, FilePen, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "./ui/button.jsx";
 import { Notice } from "./ui/notice.jsx";
-import { getJobs, syncJobs } from "../services/jobs.js";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select.jsx";
+import { ResumePicker } from "./resume-picker.jsx";
+import { getJobCategories, getJobs } from "../services/jobs.js";
 import { cn } from "../lib/utils.js";
+import { resumeToolsInDevelopment } from "../lib/features.js";
 
 const PAGE_SIZE = 10;
 const NEW_FOR_MS = 24 * 60 * 60 * 1000;
@@ -17,7 +20,9 @@ const JOB_TYPE_OPTIONS = [
 ];
 const JOB_TYPE_LABELS = Object.fromEntries(JOB_TYPE_OPTIONS.slice(1).map((option) => [option.value, option.label]));
 const WORK_TYPE_LABELS = { onsite: "On-site", remote: "Remote", hybrid: "Hybrid" };
-const SOURCE_LABELS = { debugwithshubham: "DebugWithShubham", whatsapp: "WhatsApp" };
+const ALL_CATEGORIES = "all";
+const SOURCE_LABELS = { debugwithshubham: "DebugWithShubham", whatsapp: "WhatsApp", artha: "artha.link" };
+const ROW_ACTION_CLASS = "inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-foreground px-4 text-sm font-medium transition-colors hover:bg-foreground hover:text-background";
 
 function postedDate(value) {
   if (!value) return "Recently posted";
@@ -34,13 +39,14 @@ function sourceLabel(source) {
   return SOURCE_LABELS[source] || source;
 }
 
-function summarizeSync(results) {
-  const inserted = results.reduce((total, result) => total + result.inserted, 0);
-  const duplicates = results.reduce((total, result) => total + result.duplicates, 0);
-  return `${inserted} new ${inserted === 1 ? "opening" : "openings"} saved · ${duplicates} already listed.`;
+// Categories are saved as lowercase keywords: "data-analyst" reads "Data analyst" and "hr" reads "HR".
+function categoryLabel(category) {
+  if (category.length <= 3) return category.toUpperCase();
+  const words = category.replace(/-/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-function JobRow({ job, number }) {
+function JobRow({ job, number, onTailor }) {
   const facts = [job.location, JOB_TYPE_LABELS[job.jobType], WORK_TYPE_LABELS[job.workType], job.experience, job.salary].filter(Boolean);
   const sources = (job.sources || []).map(sourceLabel);
   const title = job.title || "Untitled role";
@@ -57,7 +63,7 @@ function JobRow({ job, number }) {
         <h3 className="mt-1.5 font-serif text-[21px] font-medium leading-snug tracking-[-0.01em] sm:text-[23px]">{title}</h3>
         {facts.length > 0 && <p className="mt-2 font-mono text-[12px] leading-5 text-foreground/75">{facts.join(" · ")}</p>}
         <p className="mt-1 font-mono text-[12px] leading-5 text-muted-foreground">
-          {postedDate(job.postedAt)}{sources.length > 0 && ` · via ${sources.join(", ")}`}
+          {postedDate(job.postedAt)}{sources.length > 0}
         </p>
         {job.description && (
           <details className="group mt-3">
@@ -69,14 +75,19 @@ function JobRow({ job, number }) {
           </details>
         )}
       </div>
-      <div className="col-start-2 mt-4 sm:col-start-3 sm:mt-0 sm:pt-6">
+      <div className="col-start-2 mt-4 flex flex-wrap items-center gap-2.5 sm:col-start-3 sm:mt-0 sm:flex-nowrap sm:pt-6">
         {job.applyUrl
           ? (
-            <a href={job.applyUrl} target="_blank" rel="noreferrer" aria-label={`Apply for ${title} at ${company} (opens in a new tab)`} className="inline-flex h-10 items-center gap-1.5 rounded-[2px] border border-foreground px-4 text-sm font-medium transition-colors hover:bg-foreground hover:text-background">
+            <a href={job.applyUrl} target="_blank" rel="noreferrer" aria-label={`Apply for ${title} at ${company} (opens in a new tab)`} className={ROW_ACTION_CLASS}>
               Apply <ArrowUpRight size={15} strokeWidth={1.75} />
             </a>
           )
           : <span className="font-mono text-[11.5px] text-muted-foreground">No apply link</span>}
+        {!resumeToolsInDevelopment && (
+          <button type="button" onClick={() => onTailor(job)} aria-label={`Tailor a resume for ${title} at ${company}`} className={ROW_ACTION_CLASS}>
+            Tailor resume <FilePen size={15} strokeWidth={1.75} />
+          </button>
+        )}
       </div>
     </li>
   );
@@ -103,21 +114,35 @@ export function JobsList() {
   const [jobs, setJobs] = useState([]);
   const [page, setPage] = useState(1);
   const [jobType, setJobType] = useState(ALL_JOB_TYPES);
+  const [category, setCategory] = useState(ALL_CATEGORIES);
+  const [categories, setCategories] = useState([]);
   const [total, setTotal] = useState(0);
   const [hasNextPage, setHasNextPage] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [syncing, setSyncing] = useState(false);
-  const [syncMessage, setSyncMessage] = useState("");
-  const [syncError, setSyncError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [tailoringJob, setTailoringJob] = useState(null);
   const listTop = useRef(null);
+
+  // The field filter lists only categories that saved jobs have. If they fail to load, the list works without it.
+  useEffect(() => {
+    let mounted = true;
+    getJobCategories()
+      .then((result) => mounted && setCategories(result.categories))
+      .catch(() => {});
+    return () => { mounted = false; };
+  }, []);
 
   useEffect(() => {
     let mounted = true;
     setLoading(true);
     setError("");
-    getJobs({ page, limit: PAGE_SIZE, jobType: jobType === ALL_JOB_TYPES ? undefined : jobType })
+    getJobs({
+      page,
+      limit: PAGE_SIZE,
+      jobType: jobType === ALL_JOB_TYPES ? undefined : jobType,
+      category: category === ALL_CATEGORIES ? undefined : category,
+    })
       .then((result) => {
         if (!mounted) return;
         setJobs(result.jobs);
@@ -127,10 +152,15 @@ export function JobsList() {
       .catch((requestError) => mounted && setError(requestError.message))
       .finally(() => mounted && setLoading(false));
     return () => { mounted = false; };
-  }, [page, jobType, reloadKey]);
+  }, [page, jobType, category, reloadKey]);
 
   function selectJobType(value) {
     setJobType(value);
+    setPage(1);
+  }
+
+  function selectCategory(value) {
+    setCategory(value);
     setPage(1);
   }
 
@@ -140,26 +170,10 @@ export function JobsList() {
     if (top < 0) window.scrollTo({ top: window.scrollY + top - 24, behavior: "smooth" });
   }
 
-  async function fetchNewJobs() {
-    setSyncing(true);
-    setSyncMessage("");
-    setSyncError("");
-    try {
-      const { results } = await syncJobs();
-      const failed = results.filter((result) => result.error);
-      setSyncMessage(summarizeSync(results));
-      if (failed.length) setSyncError(failed.map((result) => `${sourceLabel(result.source)}: ${result.error}`).join(" "));
-      setPage(1);
-      setReloadKey((key) => key + 1);
-    } catch (requestError) {
-      setSyncError(requestError.message);
-    } finally {
-      setSyncing(false);
-    }
-  }
-
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const activeLabel = JOB_TYPE_LABELS[jobType];
+  const activeCategory = category === ALL_CATEGORIES ? null : categoryLabel(category);
+  const retryHint = [activeLabel && "type", activeCategory && "field"].filter(Boolean).join(" or ");
 
   return (
     <section ref={listTop} aria-labelledby="openings-heading" className="min-w-0">
@@ -182,28 +196,36 @@ export function JobsList() {
           ))}
         </div>
         <div className="flex items-center gap-5 pb-3">
+          {categories.length > 0 && (
+            <Select value={category} onValueChange={selectCategory}>
+              <SelectTrigger aria-label="Filter openings by field" className="mt-0 h-9 w-44 text-[13.5px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="end">
+                <SelectItem value={ALL_CATEGORIES}>All fields</SelectItem>
+                {categories.map((item) => (
+                  <SelectItem key={item.value} value={item.value} hint={item.count.toLocaleString("en-IN")}>{categoryLabel(item.value)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
           {!loading && !error && <span className="font-mono text-[11.5px] text-muted-foreground">{total.toLocaleString("en-IN")} {total === 1 ? "opening" : "openings"}</span>}
-          <button type="button" disabled={syncing} onClick={fetchNewJobs} className="inline-flex items-center gap-1.5 text-[14px] text-foreground transition-opacity disabled:opacity-60">
-            <RefreshCw size={14} strokeWidth={1.75} className={cn(syncing && "animate-spin")} />
-            <span className="link-rule">{syncing ? "Fetching…" : "Fetch new"}</span>
-          </button>
         </div>
       </div>
-
-      <Notice className="mt-4">{syncMessage}</Notice>
-      <Notice tone="error" className="mt-3">{syncError}</Notice>
 
       {loading && <><p role="status" className="sr-only">Loading openings…</p><LoadingRows /></>}
       <Notice tone="error" className="mt-6">{!loading && error}</Notice>
       {!loading && !error && !jobs.length && (
         <div className="py-16">
-          <p className="font-serif text-2xl italic">{activeLabel ? `No ${activeLabel.toLowerCase()} openings right now.` : "No openings saved yet."}</p>
-          <p className="mt-2 text-[14.5px] text-muted-foreground">{activeLabel ? "Try another type, or fetch the latest posts." : "Use “Fetch new” to pull the latest posts from every source."}</p>
+          <p className="font-serif text-2xl italic">
+            {retryHint ? `No ${activeLabel ? `${activeLabel.toLowerCase()} ` : ""}openings${activeCategory ? ` under “${activeCategory}”` : ""} right now.` : "No openings saved yet."}
+          </p>
+          <p className="mt-2 text-[14.5px] text-muted-foreground">{retryHint ? `Try another ${retryHint}.` : "No openings have been saved yet."}</p>
         </div>
       )}
       {!loading && !error && jobs.length > 0 && (
         <ol className="divide-y divide-border border-b border-border">
-          {jobs.map((job, index) => <JobRow key={job.id} job={job} number={(page - 1) * PAGE_SIZE + index + 1} />)}
+          {jobs.map((job, index) => <JobRow key={job.id} job={job} number={(page - 1) * PAGE_SIZE + index + 1} onTailor={setTailoringJob} />)}
         </ol>
       )}
 
@@ -214,6 +236,7 @@ export function JobsList() {
           <Button type="button" variant="quiet" disabled={loading || !hasNextPage} onClick={() => goToPage(page + 1)}>Older <ArrowRight size={15} strokeWidth={1.75} /></Button>
         </nav>
       )}
+      <ResumePicker job={tailoringJob} onClose={() => setTailoringJob(null)} />
     </section>
   );
 }

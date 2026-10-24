@@ -16,12 +16,20 @@ async function request(path, options = {}) {
   return body;
 }
 
-export function getJobs({ page = 1, limit = 10, jobType } = {}) {
+export function getJobs({ page = 1, limit = 10, jobType, category } = {}) {
   const query = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (jobType) query.set("jobType", jobType);
+  if (category) query.set("category", category);
   return request(`/api/jobs?${query}`);
 }
 
-export function syncJobs() {
-  return request("/api/jobs/sync", { method: "POST" });
+export function getJobCategories() {
+  return request("/api/jobs/categories");
+}
+
+export function syncAdminJobs(secret) {
+  return request("/api/admin/jobs/sync", {
+    method: "POST",
+    headers: { "x-admin-sync-secret": secret },
+  });
 }

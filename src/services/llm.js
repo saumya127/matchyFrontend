@@ -20,20 +20,35 @@ export function getLlmProviders() {
   return request("/api/llm/providers");
 }
 
-export function saveLlmCredential(provider, apiKey, model) {
+export function saveLlmCredential(provider, apiKey, model, label) {
   return request(`/api/llm/credentials/${provider}`, {
     method: "PUT",
-    body: JSON.stringify({ apiKey, model }),
+    body: JSON.stringify({ apiKey, model, label }),
   });
 }
 
-export function deleteLlmCredential(provider) {
-  return request(`/api/llm/credentials/${provider}`, { method: "DELETE" });
+export function deleteLlmCredential(provider, credentialId) {
+  return request(`/api/llm/credentials/${provider}/${credentialId}`, { method: "DELETE" });
 }
 
 export function getProviderModels(provider, apiKey) {
   return request(`/api/llm/providers/${provider}/models`, {
     method: "POST",
     body: JSON.stringify({ apiKey }),
+  });
+}
+
+export function callLlm({ provider, model, credentialId, jobId, resumeContent, fileType = "tex", manualJobDescription }) {
+  return request("/api/llm/chat", {
+    method: "POST",
+    body: JSON.stringify({
+      provider,
+      model,
+      credentialId,
+      jobId,
+      resumeContent,
+      fileType,
+      ...(manualJobDescription?.trim() ? { manualJobDescription: manualJobDescription.trim() } : {}),
+    }),
   });
 }

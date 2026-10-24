@@ -24,15 +24,15 @@ export function DeveloperNote({ open, onClose }) {
           Matchy is still being built.
         </h2>
         <div className="mt-5 space-y-3.5 text-[15.5px] leading-relaxed">
-          <p>Hi, I’m Sanyam. I’m building Matchy on my own, a piece at a time.</p>
-          <p>Right now it collects job openings from several sources into one list. Sign in to browse them, then apply directly on each company’s page.</p>
+          <p>Hi, I’m Sanyam. Thank you for trying Matchy while I build it piece by piece.</p>
+          <p>Matchy is still under development, so a few things might break from time to time. I’ll keep improving the rough edges, but I can assure you that the job openings are verified and the jobs list itself will remain reliable.</p>
         </div>
         <div className="mt-6 border-y border-border py-5">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">Coming next</p>
-          <p className="mt-2 font-serif text-[21px] font-medium leading-snug">One-click resume tailoring.</p>
-          <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-foreground">Pick an opening, and Matchy rewrites your resume for that exact role.</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">A small promise</p>
+          <p className="mt-2 font-serif text-[21px] font-medium leading-snug">Good jobs, carefully collected.</p>
+          <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-foreground">The product may be early, but the openings are checked before they make it into the list.</p>
         </div>
-        <p className="mt-5 text-[14px] text-muted-foreground">Until then, expect a few rough edges. Thanks for trying it early.</p>
+        <p className="mt-5 text-[14px] text-muted-foreground">Thanks for being here early and helping make Matchy better.</p>
         <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
           <p className="font-serif text-xl italic">— Sanyam</p>
           <Button type="button" onClick={onClose}>Continue to Matchy</Button>

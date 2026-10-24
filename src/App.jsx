@@ -7,6 +7,9 @@ import ConfigureKeysPage from "./pages/configure-keys-page.jsx";
 import ResumeCatalogPage from "./pages/resume-catalog-page.jsx";
 import ResumeEditorPage from "./pages/resume-editor-page.jsx";
 import InDevelopmentPage from "./pages/in-development-page.jsx";
+import AdminSyncPage from "./pages/admin-sync-page.jsx";
+import BuyMeACoffeePage from "./pages/buy-me-a-coffee-page.jsx";
+import ReportIssuePage from "./pages/report-issue-page.jsx";
 import { ProtectedRoute } from "./components/protected-route.jsx";
 import { SiteFooter } from "./components/site-footer.jsx";
 import { DeveloperNote } from "./components/developer-note.jsx";
@@ -50,11 +53,15 @@ export default function App() {
 
   const themeProps = { theme, onToggleTheme: () => setTheme(theme === "dark" ? "light" : "dark") };
   const resumeTool = (page, section) => resumeToolsInDevelopment ? <InDevelopmentPage {...themeProps} section={section} /> : page;
+  const isAdminSyncPath = window.location.pathname.startsWith("/admin/user/");
 
   return <div className="flex min-h-screen flex-col">
     <div className="flex-1">
       <Routes>
         <Route path="/" element={<HomePage {...themeProps} />} />
+        <Route path="/buy-me-a-coffee" element={<BuyMeACoffeePage {...themeProps} />} />
+        <Route path="/report-issue" element={<ReportIssuePage {...themeProps} />} />
+        <Route path="/admin/user/:adminSecret" element={<AdminSyncPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage {...themeProps} />} />
           <Route path="/configure-keys" element={resumeTool(<ConfigureKeysPage {...themeProps} />, "API keys")} />
@@ -64,7 +71,7 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
-    <SiteFooter onOpenNote={() => setNoteOpen(true)} />
-    <DeveloperNote open={noteOpen} onClose={closeNote} />
+    {!isAdminSyncPath && <SiteFooter onOpenNote={() => setNoteOpen(true)} />}
+    {!isAdminSyncPath && <DeveloperNote open={noteOpen} onClose={closeNote} />}
   </div>;
 }
