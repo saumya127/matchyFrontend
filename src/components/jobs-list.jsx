@@ -1,13 +1,15 @@
-import { BriefcaseBusiness, ChevronLeft, ChevronRight, ExternalLink, LoaderCircle, MapPin, RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Plus, RefreshCw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "./ui/button.jsx";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select.jsx";
+import { Notice } from "./ui/notice.jsx";
 import { getJobs, syncJobs } from "../services/jobs.js";
+import { cn } from "../lib/utils.js";
 
 const PAGE_SIZE = 10;
+const NEW_FOR_MS = 24 * 60 * 60 * 1000;
 const ALL_JOB_TYPES = "all";
 const JOB_TYPE_OPTIONS = [
-  { value: ALL_JOB_TYPES, label: "All job types" },
+  { value: ALL_JOB_TYPES, label: "All" },
   { value: "full-time", label: "Full-time" },
   { value: "internship", label: "Internship" },
   { value: "contract", label: "Contract" },
@@ -19,7 +21,13 @@ const SOURCE_LABELS = { debugwithshubham: "DebugWithShubham", whatsapp: "WhatsAp
 
 function postedDate(value) {
   if (!value) return "Recently posted";
-  return new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  const date = new Date(value);
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  return `Posted ${date.toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) })}`;
+}
+
+function isNew(value) {
+  return Boolean(value) && Date.now() - new Date(value).getTime() < NEW_FOR_MS;
 }
 
 function sourceLabel(source) {
@@ -29,7 +37,66 @@ function sourceLabel(source) {
 function summarizeSync(results) {
   const inserted = results.reduce((total, result) => total + result.inserted, 0);
   const duplicates = results.reduce((total, result) => total + result.duplicates, 0);
-  return `${inserted} new ${inserted === 1 ? "job" : "jobs"} saved · ${duplicates} already in your list.`;
+  return `${inserted} new ${inserted === 1 ? "opening" : "openings"} saved · ${duplicates} already listed.`;
+}
+
+function JobRow({ job, number }) {
+  const facts = [job.location, JOB_TYPE_LABELS[job.jobType], WORK_TYPE_LABELS[job.workType], job.experience, job.salary].filter(Boolean);
+  const sources = (job.sources || []).map(sourceLabel);
+  const title = job.title || "Untitled role";
+  const company = job.company || "Company not listed";
+
+  return (
+    <li className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 py-6 sm:grid-cols-[2.75rem_minmax(0,1fr)_auto] sm:gap-x-5">
+      <span className="pt-[3px] font-mono text-[11.5px] text-muted-foreground">{String(number).padStart(2, "0")}</span>
+      <div className="min-w-0">
+        <p className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
+          <span className="truncate">{company}</span>
+          {isNew(job.postedAt) && <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-accent">New</span>}
+        </p>
+        <h3 className="mt-1.5 font-serif text-[21px] font-medium leading-snug tracking-[-0.01em] sm:text-[23px]">{title}</h3>
+        {facts.length > 0 && <p className="mt-2 font-mono text-[12px] leading-5 text-foreground/75">{facts.join(" · ")}</p>}
+        <p className="mt-1 font-mono text-[12px] leading-5 text-muted-foreground">
+          {postedDate(job.postedAt)}{sources.length > 0 && ` · via ${sources.join(", ")}`}
+        </p>
+        {job.description && (
+          <details className="group mt-3">
+            <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-[13px] text-foreground [&::-webkit-details-marker]:hidden">
+              <Plus size={13} strokeWidth={2} className="transition-transform duration-200 group-open:rotate-45" />
+              <span className="link-rule">Original post</span>
+            </summary>
+            <p className="mt-3 max-w-2xl whitespace-pre-line break-words bg-muted px-4 py-3.5 text-[13.5px] leading-relaxed text-muted-foreground">{job.description}</p>
+          </details>
+        )}
+      </div>
+      <div className="col-start-2 mt-4 sm:col-start-3 sm:mt-0 sm:pt-6">
+        {job.applyUrl
+          ? (
+            <a href={job.applyUrl} target="_blank" rel="noreferrer" aria-label={`Apply for ${title} at ${company} (opens in a new tab)`} className="inline-flex h-10 items-center gap-1.5 rounded-[2px] border border-foreground px-4 text-sm font-medium transition-colors hover:bg-foreground hover:text-background">
+              Apply <ArrowUpRight size={15} strokeWidth={1.75} />
+            </a>
+          )
+          : <span className="font-mono text-[11.5px] text-muted-foreground">No apply link</span>}
+      </div>
+    </li>
+  );
+}
+
+function LoadingRows() {
+  return (
+    <ol aria-hidden className="divide-y divide-border">
+      {[0, 1, 2, 3].map((row) => (
+        <li key={row} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 py-6 sm:grid-cols-[2.75rem_minmax(0,1fr)] sm:gap-x-5">
+          <span />
+          <div className="animate-pulse space-y-3">
+            <div className="h-3 w-28 bg-muted" />
+            <div className="h-5 w-3/4 max-w-md bg-muted" />
+            <div className="h-3 w-1/2 max-w-xs bg-muted" />
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 export function JobsList() {
@@ -44,6 +111,7 @@ export function JobsList() {
   const [syncMessage, setSyncMessage] = useState("");
   const [syncError, setSyncError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const listTop = useRef(null);
 
   useEffect(() => {
     let mounted = true;
@@ -66,6 +134,12 @@ export function JobsList() {
     setPage(1);
   }
 
+  function goToPage(nextPage) {
+    setPage(nextPage);
+    const top = listTop.current.getBoundingClientRect().top;
+    if (top < 0) window.scrollTo({ top: window.scrollY + top - 24, behavior: "smooth" });
+  }
+
   async function fetchNewJobs() {
     setSyncing(true);
     setSyncMessage("");
@@ -84,89 +158,62 @@ export function JobsList() {
     }
   }
 
-  return (
-    <section className="mt-8 rounded-[2rem] border border-border bg-card p-6 shadow-xl shadow-primary/10 sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-4">
-          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent">
-            <BriefcaseBusiness size={22} />
-          </div>
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">Latest opportunities</p>
-            <h2 className="mt-2 text-2xl font-semibold">Find your next role</h2>
-            <p className="mt-2 text-muted-foreground">Fresh openings from all your sources, each saved only once.</p>
-          </div>
-        </div>
-        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
-          <div className="w-full sm:w-48">
-            <Select value={jobType} onValueChange={selectJobType}>
-              <SelectTrigger aria-label="Filter jobs by type" className="mt-0">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {JOB_TYPE_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          <Button type="button" variant="outline" className="gap-2" disabled={syncing} onClick={fetchNewJobs}>
-            {syncing ? <LoaderCircle className="animate-spin" size={16} /> : <RefreshCw size={16} />}
-            {syncing ? "Fetching..." : "Fetch new jobs"}
-          </Button>
-        </div>
-      </div>
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const activeLabel = JOB_TYPE_LABELS[jobType];
 
-      {syncMessage && <p role="status" className="mt-6 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">{syncMessage}</p>}
-      {syncError && <p role="alert" className="mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-300">{syncError}</p>}
-      {loading && <p className="mt-6 text-sm text-muted-foreground">Loading jobs...</p>}
-      {error && <p role="alert" className="mt-6 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-300">{error}</p>}
-      {!loading && !error && !jobs.length && <p className="mt-6 text-sm text-muted-foreground">No jobs saved yet. Use “Fetch new jobs” to pull the latest openings.</p>}
-      {!loading && !error && jobs.length > 0 && (
-        <div className="mt-6 space-y-3">
-          {jobs.map((job) => (
-            <article key={job.id} className="flex flex-col gap-4 rounded-xl border border-border bg-background/70 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-start gap-3">
-                {job.companyLogo ? <img src={job.companyLogo} alt="" className="h-10 w-10 shrink-0 rounded-lg object-contain" /> : <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><BriefcaseBusiness size={18} /></div>}
-                <div className="min-w-0">
-                  <h3 className="truncate font-semibold">{job.title || "Untitled role"}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{job.company || "Company not listed"}</p>
-                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                    {job.location && <span className="inline-flex items-center gap-1"><MapPin size={13} />{job.location}</span>}
-                    {job.experience && <span>{job.experience}</span>}
-                    {job.salary && <span>{job.salary}</span>}
-                    <span>{postedDate(job.postedAt)}</span>
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {[JOB_TYPE_LABELS[job.jobType], WORK_TYPE_LABELS[job.workType], ...(job.sources || []).map((source) => `via ${sourceLabel(source)}`)]
-                      .filter(Boolean)
-                      .map((label) => <span key={label} className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">{label}</span>)}
-                  </div>
-                  {job.description && (
-                    <details className="mt-2 text-xs text-muted-foreground">
-                      <summary className="cursor-pointer font-semibold text-accent">Original post</summary>
-                      <p className="mt-2 whitespace-pre-line break-words">{job.description}</p>
-                    </details>
-                  )}
-                </div>
-              </div>
-              {job.applyUrl
-                ? (
-                  <a href={job.applyUrl} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90">
-                    Apply <ExternalLink size={15} />
-                  </a>
-                )
-                : <span className="shrink-0 text-sm text-muted-foreground">No apply link</span>}
-            </article>
+  return (
+    <section ref={listTop} aria-labelledby="openings-heading" className="min-w-0">
+      <h2 id="openings-heading" className="sr-only">Openings</h2>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-foreground">
+        <div className="-mb-px flex gap-6 overflow-x-auto [scrollbar-width:none]">
+          {JOB_TYPE_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={jobType === option.value}
+              onClick={() => selectJobType(option.value)}
+              className={cn(
+                "shrink-0 border-b-2 pb-3 text-[14.5px] transition-colors",
+                jobType === option.value ? "border-foreground font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {option.label}
+            </button>
           ))}
         </div>
-      )}
-
-      <div className="mt-6 flex items-center justify-between border-t border-border pt-5">
-        <span className="text-sm text-muted-foreground">Page {page}{total > 0 && ` · ${total} jobs`}</span>
-        <div className="flex gap-2">
-          <Button type="button" variant="outline" disabled={loading || page === 1} onClick={() => setPage((current) => current - 1)}><ChevronLeft size={16} /> Previous</Button>
-          <Button type="button" variant="outline" disabled={loading || !hasNextPage} onClick={() => setPage((current) => current + 1)}>Next <ChevronRight size={16} /></Button>
+        <div className="flex items-center gap-5 pb-3">
+          {!loading && !error && <span className="font-mono text-[11.5px] text-muted-foreground">{total.toLocaleString("en-IN")} {total === 1 ? "opening" : "openings"}</span>}
+          <button type="button" disabled={syncing} onClick={fetchNewJobs} className="inline-flex items-center gap-1.5 text-[14px] text-foreground transition-opacity disabled:opacity-60">
+            <RefreshCw size={14} strokeWidth={1.75} className={cn(syncing && "animate-spin")} />
+            <span className="link-rule">{syncing ? "Fetching…" : "Fetch new"}</span>
+          </button>
         </div>
       </div>
+
+      <Notice className="mt-4">{syncMessage}</Notice>
+      <Notice tone="error" className="mt-3">{syncError}</Notice>
+
+      {loading && <><p role="status" className="sr-only">Loading openings…</p><LoadingRows /></>}
+      <Notice tone="error" className="mt-6">{!loading && error}</Notice>
+      {!loading && !error && !jobs.length && (
+        <div className="py-16">
+          <p className="font-serif text-2xl italic">{activeLabel ? `No ${activeLabel.toLowerCase()} openings right now.` : "No openings saved yet."}</p>
+          <p className="mt-2 text-[14.5px] text-muted-foreground">{activeLabel ? "Try another type, or fetch the latest posts." : "Use “Fetch new” to pull the latest posts from every source."}</p>
+        </div>
+      )}
+      {!loading && !error && jobs.length > 0 && (
+        <ol className="divide-y divide-border border-b border-border">
+          {jobs.map((job, index) => <JobRow key={job.id} job={job} number={(page - 1) * PAGE_SIZE + index + 1} />)}
+        </ol>
+      )}
+
+      {total > 0 && (
+        <nav aria-label="Pages" className="flex items-center justify-between pt-6">
+          <Button type="button" variant="quiet" disabled={loading || page === 1} onClick={() => goToPage(page - 1)}><ArrowLeft size={15} strokeWidth={1.75} /> Newer</Button>
+          <span className="font-mono text-[11.5px] text-muted-foreground">Page {page} of {totalPages}</span>
+          <Button type="button" variant="quiet" disabled={loading || !hasNextPage} onClick={() => goToPage(page + 1)}>Older <ArrowRight size={15} strokeWidth={1.75} /></Button>
+        </nav>
+      )}
     </section>
   );
 }

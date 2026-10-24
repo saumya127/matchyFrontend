@@ -13,7 +13,13 @@ createRoot(document.getElementById("root")).render(
       <BrowserRouter>
         <App />
       </BrowserRouter>
-      <Toaster position="top-right" toastOptions={{ duration: 5000 }} />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 5000,
+          style: { borderRadius: 2, border: "1px solid var(--foreground)", background: "var(--card)", color: "var(--foreground)", fontFamily: "var(--font-sans)", fontSize: 14 },
+        }}
+      />
     </Provider>
   </StrictMode>,
 );

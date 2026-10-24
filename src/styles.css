@@ -1,14 +1,131 @@
 @import "tailwindcss";
 
-:root { --background: oklch(0.98 0.015 85); --foreground: oklch(0.24 0.035 55); --card: oklch(0.995 0.01 85); --primary: oklch(0.48 0.12 35); --primary-foreground: oklch(0.98 0.015 85); --accent: oklch(0.68 0.14 70); --muted: oklch(0.93 0.025 85); --muted-foreground: oklch(0.48 0.04 55); --border: oklch(0.87 0.035 75); }
-.dark { --background: oklch(0.09 0.012 55); --foreground: oklch(0.96 0.015 85); --card: oklch(0.13 0.018 55); --primary: oklch(0.72 0.13 70); --primary-foreground: oklch(0.12 0.015 55); --accent: oklch(0.76 0.14 35); --muted: oklch(0.18 0.02 55); --muted-foreground: oklch(0.76 0.025 85); --border: oklch(0.29 0.025 55); }
-@theme inline { --color-background: var(--background); --color-foreground: var(--foreground); --color-card: var(--card); --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground); --color-accent: var(--accent); --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground); --color-border: var(--border); }
-body { margin: 0; background: var(--background); color: var(--foreground); }
+/* "The Listing": paper, ink and one vermilion accent. Structure comes from rules, not cards or shadows. */
+:root {
+  --background: oklch(0.979 0.007 88.6);
+  --foreground: oklch(0.196 0.004 84.6);
+  --card: oklch(0.994 0.007 88.6);
+  --primary: oklch(0.196 0.004 84.6);
+  --primary-foreground: oklch(0.979 0.007 88.6);
+  --accent: oklch(0.563 0.178 34.7);
+  --muted: oklch(0.947 0.013 86.8);
+  --muted-foreground: oklch(0.515 0.013 84.6);
+  --border: oklch(0.902 0.016 86.4);
+  --flap: oklch(0.196 0.004 84.6);
+  --flap-ink: oklch(0.979 0.007 88.6);
+}
+.dark {
+  --background: oklch(0.183 0.004 84.6);
+  --foreground: oklch(0.938 0.013 86.8);
+  --card: oklch(0.213 0.006 91.6);
+  --primary: oklch(0.938 0.013 86.8);
+  --primary-foreground: oklch(0.183 0.004 84.6);
+  --accent: oklch(0.653 0.166 37);
+  --muted: oklch(0.239 0.008 95.4);
+  --muted-foreground: oklch(0.677 0.017 86.4);
+  --border: oklch(0.293 0.009 88.8);
+  --flap: oklch(0.293 0.009 88.8);
+  --flap-ink: oklch(0.938 0.013 86.8);
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+}
+@theme {
+  --font-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: color-mix(in oklch, var(--accent) 22%, transparent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3, p { text-wrap: pretty; }
+
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--foreground);
-  -webkit-box-shadow: 0 0 0 1000px var(--background) inset;
-  box-shadow: 0 0 0 1000px var(--background) inset;
+  -webkit-box-shadow: 0 0 0 1000px var(--card) inset;
+  box-shadow: 0 0 0 1000px var(--card) inset;
   transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Underline that draws in from the left on hover. */
+.link-rule {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  transition: background-size 200ms ease-out;
+}
+.link-rule:hover, .link-rule[aria-current="page"] { background-size: 100% 1px; }
+
+/* Rubber stamp: double rule, slight tilt, and an ink-speckle mask so it reads as pressed, not printed. */
+.stamp {
+  display: inline-block;
+  border: 3px double currentColor;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+  transform: rotate(-5deg);
+  --speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--speckle);
+  mask-image: var(--speckle);
+}
+
+/* Developer note dialog. */
+.note-dialog { margin: auto; padding: 0; border: 0; background: transparent; color: inherit; max-width: min(36rem, calc(100vw - 2rem)); }
+.note-dialog::backdrop { background: oklch(0.196 0.004 84.6 / 0.5); backdrop-filter: blur(3px); }
+.note-dialog[open] { animation: note-rise 320ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.note-dialog[open]::backdrop { animation: note-fade 320ms ease-out; }
+.note-dialog[open] .stamp { animation: stamp-press 420ms 260ms cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes note-rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes note-fade { from { opacity: 0; } }
+@keyframes stamp-press { from { opacity: 0; transform: rotate(-5deg) scale(1.6); } }
+
+/* Split-flap page counter: each digit is two halves, and a flip folds the old top half down and the new bottom half into place. */
+.flap {
+  position: relative;
+  display: inline-block;
+  width: 1.05em;
+  height: 1.55em;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--flap-ink);
+  perspective: 5em;
+}
+.flap-half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: var(--flap); backface-visibility: hidden; }
+.flap-half > span { position: absolute; left: 0; right: 0; height: 200%; display: grid; place-items: center; }
+.flap-top { top: 0; border-radius: 2px 2px 0 0; transform-origin: 50% 100%; }
+.flap-top > span { top: 0; }
+.flap-bottom { bottom: 0; border-radius: 0 0 2px 2px; transform-origin: 50% 0; }
+.flap-bottom > span { bottom: 0; }
+.flap-top { background-image: linear-gradient(oklch(1 0 0 / 0.09), oklch(1 0 0 / 0.02)); }
+.flap::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: oklch(0 0 0 / 0.7); }
+.flap-fold-top { z-index: 2; animation: flap-fold-top 70ms ease-in forwards; }
+.flap-fold-bottom { z-index: 2; transform: rotateX(90deg); animation: flap-fold-bottom 70ms 70ms ease-out forwards; }
+@keyframes flap-fold-top { to { transform: rotateX(-90deg); filter: brightness(0.6); } }
+@keyframes flap-fold-bottom { to { transform: rotateX(0deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .note-dialog[open], .note-dialog[open]::backdrop, .note-dialog[open] .stamp, .flap-fold-top, .flap-fold-bottom { animation: none; }
+  .link-rule { transition: none; }
 }

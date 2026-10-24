@@ -1,7 +1,20 @@
 import { useState } from "react";
-import { ArrowRight, Chrome, Eye, EyeOff, KeyRound, Mail, UserRound } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Button } from "./ui/button.jsx";
+import { FieldLabel, Input } from "./ui/input.jsx";
+import { Notice } from "./ui/notice.jsx";
 import { login, register, startGoogleLogin } from "../services/auth.js";
+
+function GoogleMark() {
+  return (
+    <svg aria-hidden viewBox="0 0 48 48" width="18" height="18">
+      <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z" />
+      <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
+      <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z" />
+      <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z" />
+    </svg>
+  );
+}
 
 export function AuthCard({ onAuthenticated }) {
   const [mode, setMode] = useState("login");
@@ -31,27 +44,30 @@ export function AuthCard({ onAuthenticated }) {
   }
 
   return (
-    <div className="rounded-[2rem] border border-border bg-card/90 p-7 shadow-2xl shadow-primary/10 backdrop-blur">
-      <div className="mb-7">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-accent">Your Matchy space awaits</p>
-        <h2 className="text-3xl font-semibold">{mode === "login" ? "Welcome back." : "Create your space."}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">A thoughtful workspace that remembers what matters.</p>
-      </div>
-      <button type="button" onClick={() => startGoogleLogin()} className="flex w-full items-center justify-center gap-3 rounded-xl border border-border bg-background px-4 py-3 text-sm font-semibold transition hover:border-accent hover:bg-accent/10">
-        <span className="grid h-6 w-6 place-items-center rounded-full bg-accent/20 text-accent"><Chrome size={15} /></span>
+    <div className="border border-foreground bg-card px-6 py-8 sm:px-9 sm:py-10">
+      <h2 className="font-serif text-[2rem] font-medium leading-tight tracking-[-0.015em]">{mode === "login" ? "Sign in" : "Create an account"}</h2>
+      <p className="mt-1.5 text-[14.5px] text-muted-foreground">{mode === "login" ? "Welcome back. The openings are waiting." : "Free, and it takes under a minute."}</p>
+      <button type="button" onClick={() => startGoogleLogin()} className="mt-7 flex h-11 w-full items-center justify-center gap-3 rounded-[2px] border border-border bg-background text-[14.5px] font-medium transition-colors hover:border-foreground">
+        <GoogleMark />
         Continue with Google
       </button>
-      <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" /> OR <span className="h-px flex-1 bg-border" /></div>
+      <div className="my-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"><span className="h-px flex-1 bg-border" />or with email<span className="h-px flex-1 bg-border" /></div>
       <form onSubmit={submit} className="space-y-4">
-        {mode === "register" && <label className="block text-sm font-medium">Name<div className="relative mt-1"><UserRound className="absolute left-3 top-3 text-muted-foreground" size={17} /><input required value={form.name} onChange={update("name")} className="w-full rounded-xl border border-border bg-background text-foreground py-2.5 pl-10 pr-3 outline-none placeholder:text-muted-foreground focus:border-accent" placeholder="How should we call you?" /></div></label>}
-        <label className="block text-sm font-medium">Email<div className="relative mt-1"><Mail className="absolute left-3 top-3 text-muted-foreground" size={17} /><input required type="email" value={form.email} onChange={update("email")} className="w-full rounded-xl border border-border bg-background text-foreground py-2.5 pl-10 pr-3 outline-none placeholder:text-muted-foreground focus:border-accent" placeholder="you@example.com" /></div></label>
-        <label className="block text-sm font-medium">Password<div className="relative mt-1"><KeyRound className="absolute left-3 top-3 text-muted-foreground" size={17} /><input required minLength={8} type={showPassword ? "text" : "password"} value={form.password} onChange={update("password")} className="w-full rounded-xl border border-border bg-background text-foreground py-2.5 pl-10 pr-10 outline-none placeholder:text-muted-foreground focus:border-accent" placeholder="At least 8 characters" /><button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-3 top-3 text-muted-foreground">{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div></label>
-        {error && <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-300">{error}</p>}
-        <Button disabled={busy} className="w-full gap-2">{busy ? "One moment..." : mode === "login" ? "Enter your space" : "Create account"} <ArrowRight size={17} /></Button>
+        {mode === "register" && <FieldLabel>Name<Input required value={form.name} onChange={update("name")} autoComplete="name" className="mt-1.5" placeholder="Your name" /></FieldLabel>}
+        <FieldLabel>Email<Input required type="email" value={form.email} onChange={update("email")} autoComplete="email" className="mt-1.5" placeholder="you@example.com" /></FieldLabel>
+        <FieldLabel>
+          Password
+          <span className="relative mt-1.5 block">
+            <Input required minLength={8} type={showPassword ? "text" : "password"} value={form.password} onChange={update("password")} autoComplete={mode === "login" ? "current-password" : "new-password"} className="pr-11" placeholder="At least 8 characters" />
+            <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((value) => !value)} className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted-foreground hover:text-foreground">{showPassword ? <EyeOff size={17} strokeWidth={1.75} /> : <Eye size={17} strokeWidth={1.75} />}</button>
+          </span>
+        </FieldLabel>
+        <Notice tone="error">{error}</Notice>
+        <Button disabled={busy} className="mt-2 h-11 w-full">{busy ? "One moment…" : mode === "login" ? "Sign in" : "Create account"} {!busy && <ArrowRight size={16} strokeWidth={1.75} />}</Button>
       </form>
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        {mode === "login" ? "New here?" : "Already have an account?"}{" "}
-        <button type="button" className="font-semibold text-accent hover:underline" onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(""); }}>
+      <p className="mt-6 text-center text-[14px] text-muted-foreground">
+        {mode === "login" ? "New to Matchy?" : "Already have an account?"}{" "}
+        <button type="button" className="link-rule font-medium text-foreground" onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(""); }}>
           {mode === "login" ? "Create an account" : "Sign in"}
         </button>
       </p>

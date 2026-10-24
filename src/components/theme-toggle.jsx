@@ -1,6 +1,10 @@
 import { Moon, Sun } from "lucide-react";
-import { Button } from "./ui/button.jsx";
 
 export function ThemeToggle({ theme, onToggle }) {
-  return <Button variant="outline" className="gap-2" onClick={onToggle}>{theme === "dark" ? <Sun size={16} /> : <Moon size={16} />} {theme === "dark" ? "Light" : "Dark"}</Button>;
+  return (
+    <button type="button" onClick={onToggle} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+      {theme === "dark" ? <Sun size={15} strokeWidth={1.75} /> : <Moon size={15} strokeWidth={1.75} />}
+      {theme === "dark" ? "Light" : "Dark"}
+    </button>
+  );
 }

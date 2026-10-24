@@ -1,7 +1,9 @@
-import { KeyRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Navbar } from "../components/navbar.jsx";
+import { PageHeading } from "../components/page-heading.jsx";
 import { Button } from "../components/ui/button.jsx";
+import { FieldLabel, Input } from "../components/ui/input.jsx";
+import { Notice } from "../components/ui/notice.jsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select.jsx";
 import { deleteLlmCredential, getLlmProviders, getProviderModels, saveLlmCredential } from "../services/llm.js";
 
@@ -92,17 +94,18 @@ export default function ConfigureKeysPage({ theme, onToggleTheme }) {
   const availableModels = models.length > 0
     ? models
     : [selectedProvider?.model || selectedProvider?.defaultModel].filter(Boolean);
+  const configured = providers.filter((item) => item.configured);
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <main>
       <Navbar theme={theme} onToggleTheme={onToggleTheme} />
-      <section className="mx-auto max-w-4xl px-4 pb-12 pt-12 sm:px-6">
-        <div className="rounded-[2rem] border border-border bg-card p-8 shadow-xl shadow-primary/10">
-          <KeyRound className="text-accent" size={32} />
-          <h1 className="mt-4 text-3xl font-semibold">Configure your API keys</h1>
-          <p className="mt-2 text-muted-foreground">Your keys are encrypted before they are stored.</p>
-          <form onSubmit={submit} className="mt-8 space-y-5">
-            <label className="block text-sm font-medium">
+      <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-8 sm:pt-14">
+        <PageHeading kicker="Your desk · API keys" title="Bring your own model">
+          Matchy uses your own AI key to tailor resumes. Keys are encrypted before they are stored.
+        </PageHeading>
+        <div className="mt-10 grid gap-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20">
+          <form onSubmit={submit} className="max-w-xl space-y-6">
+            <FieldLabel>
               Provider
               <Select value={provider} onValueChange={selectProvider}>
                 <SelectTrigger aria-label="Select an LLM provider">
@@ -112,12 +115,13 @@ export default function ConfigureKeysPage({ theme, onToggleTheme }) {
                   {providers.map((item) => <SelectItem key={item.id} value={item.id}>{item.label}</SelectItem>)}
                 </SelectContent>
               </Select>
-            </label>
-            <label className="block text-sm font-medium">
+            </FieldLabel>
+            <FieldLabel>
               API key
-              <input required value={apiKey} onChange={(event) => setApiKey(event.target.value)} type="password" placeholder={selectedProvider?.configured ? "Enter a new key to replace it" : "Paste your API key"} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-foreground outline-none placeholder:text-muted-foreground focus:border-accent" />
-            </label>
-            <label className="block text-sm font-medium">
+              <Input required value={apiKey} onChange={(event) => setApiKey(event.target.value)} type="password" autoComplete="off" placeholder={selectedProvider?.configured ? "Enter a new key to replace it" : "Paste your API key"} className="mt-1.5 font-mono text-[14px]" />
+              {selectedProvider?.configured && <span className="mt-1.5 block font-mono text-[12px] font-normal text-muted-foreground">Saved key: {selectedProvider.maskedApiKey}</span>}
+            </FieldLabel>
+            <FieldLabel>
               Model
               <Select value={model || undefined} onValueChange={setModel}>
                 <SelectTrigger aria-label="Select an LLM model">
@@ -127,36 +131,35 @@ export default function ConfigureKeysPage({ theme, onToggleTheme }) {
                   {availableModels.map((availableModel) => <SelectItem key={availableModel} value={availableModel}>{availableModel}</SelectItem>)}
                 </SelectContent>
               </Select>
-            </label>
-            {selectedProvider?.configured && <p className="text-sm text-muted-foreground">Saved key: {selectedProvider.maskedApiKey}</p>}
-            {error && <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-300">{error}</p>}
-            {message && <p role="status" className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">{message}</p>}
-            <div className="flex flex-wrap gap-3">
+            </FieldLabel>
+            <Notice tone="error">{error}</Notice>
+            <Notice>{message}</Notice>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Button disabled={busy}>{busy ? "Saving…" : "Save API key"}</Button>
               <Button type="button" variant="outline" disabled={loadingModels} onClick={loadModels}>
-                {loadingModels ? "Loading models..." : "Load available models"}
+                {loadingModels ? "Loading models…" : "Load available models"}
               </Button>
-              <Button disabled={busy}>{busy ? "Saving..." : "Save API key"}</Button>
-              {selectedProvider?.configured && <Button type="button" variant="outline" disabled={busy} onClick={removeCredential}>Remove key</Button>}
+              {selectedProvider?.configured && <Button type="button" variant="quiet" className="ml-2" disabled={busy} onClick={removeCredential}>Remove key</Button>}
             </div>
           </form>
-          <div className="mt-10 border-t border-border pt-6">
-            <h2 className="text-xl font-semibold">Your current keys</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Only masked values are shown. The full keys are never sent back.</p>
-            <div className="mt-4 space-y-3">
-              {providers.filter((item) => item.configured).map((item) => (
-                <div key={item.id} className="flex items-center justify-between rounded-xl border border-border bg-background/70 px-4 py-3">
-                  <div>
-                    <p className="font-semibold">{item.label}</p>
-                    <p className="text-sm text-muted-foreground">{item.maskedApiKey} · {item.model}</p>
+          <section aria-labelledby="saved-keys-heading">
+            <h2 id="saved-keys-heading" className="border-b border-foreground pb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Saved keys</h2>
+            <ul className="divide-y divide-border border-b border-border">
+              {configured.map((item) => (
+                <li key={item.id} className="flex items-start justify-between gap-4 py-4">
+                  <div className="min-w-0">
+                    <p className="font-serif text-xl font-medium">{item.label}</p>
+                    <p className="mt-1 truncate font-mono text-[12px] text-muted-foreground">{item.maskedApiKey} · {item.model}</p>
                   </div>
-                  <button type="button" onClick={() => { setProvider(item.id); setModel(item.model); setApiKey(""); setModels([]); }} className="text-sm font-semibold text-accent hover:underline">Manage</button>
-                </div>
+                  <button type="button" onClick={() => { setProvider(item.id); setModel(item.model); setApiKey(""); setModels([]); }} className="link-rule mt-1 shrink-0 text-[13.5px]">Manage</button>
+                </li>
               ))}
-              {!providers.some((item) => item.configured) && <p className="text-sm text-muted-foreground">No provider keys configured yet.</p>}
-            </div>
-          </div>
+              {!configured.length && <li className="py-4 font-serif text-[17px] italic text-muted-foreground">No keys saved yet.</li>}
+            </ul>
+            <p className="mt-4 text-[13px] leading-relaxed text-muted-foreground">Only masked values are shown. The full keys are never sent back to the browser.</p>
+          </section>
         </div>
-      </section>
+      </div>
     </main>
   );
 }

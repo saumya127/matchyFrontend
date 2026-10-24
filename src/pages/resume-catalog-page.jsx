@@ -1,16 +1,22 @@
-import { FileCode2, UploadCloud } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { ArrowRight, Upload } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { Navbar } from "../components/navbar.jsx";
+import { PageHeading } from "../components/page-heading.jsx";
 import { Button } from "../components/ui/button.jsx";
+import { FieldLabel, Input, Textarea } from "../components/ui/input.jsx";
+import { Notice } from "../components/ui/notice.jsx";
 import { deleteResume, getResumes, uploadResume } from "../services/resumes.js";
 
 function formatSize(sizeBytes) {
   return `${(sizeBytes / 1024).toFixed(1)} KB`;
 }
 
+function formatDate(value) {
+  return new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
 export default function ResumeCatalogPage({ theme, onToggleTheme }) {
-  const navigate = useNavigate();
   const fileInput = useRef(null);
   const [resumes, setResumes] = useState([]);
   const [name, setName] = useState("");
@@ -81,62 +87,55 @@ export default function ResumeCatalogPage({ theme, onToggleTheme }) {
     }
   }
 
-  const activeResume = resumes.find((resume) => resume.isActive);
-
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <main>
       <Navbar theme={theme} onToggleTheme={onToggleTheme} />
-      <section className="mx-auto max-w-6xl px-4 pb-12 pt-12 sm:px-6">
-        <div className="rounded-[2rem] border border-border bg-card p-8 shadow-xl shadow-primary/10">
-          <FileCode2 className="text-accent" size={32} />
-          <h1 className="mt-4 text-3xl font-semibold">Resume catalog</h1>
-          <p className="mt-2 text-muted-foreground">
-            Store pure LaTeX resumes. Your active base resume is used as the starting point for Matchy.
-          </p>
-
-          {activeResume && (
-            <div className="mt-8 rounded-xl border border-accent/40 bg-accent/10 p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-accent">Active base resume</p>
-              <p className="mt-2 font-semibold">{activeResume.name}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{formatSize(activeResume.sizeBytes)} · uploaded {new Date(activeResume.createdAt).toLocaleDateString()}</p>
-            </div>
-          )}
-
-          <form onSubmit={submit} className="mt-8 space-y-4">
-            <label className="block text-sm font-medium">
+      <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-8 sm:pt-14">
+        <PageHeading kicker="Your desk · Resumes" title="Your resumes">
+          Store your resumes as pure LaTeX. The active one is the starting point Matchy tailors from.
+        </PageHeading>
+        <div className="mt-10 grid gap-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20">
+          <form onSubmit={submit} className="min-w-0 space-y-5">
+            <h2 className="font-serif text-2xl font-medium">Add a resume</h2>
+            <FieldLabel>
               Resume name
-              <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Software engineer resume" className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-foreground outline-none placeholder:text-muted-foreground focus:border-accent" />
-            </label>
-            <div className="flex flex-wrap items-center gap-3">
+              <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Software engineer resume" className="mt-1.5" />
+            </FieldLabel>
+            <div className="flex flex-wrap items-center gap-4">
               <Button type="button" variant="outline" onClick={() => fileInput.current?.click()}>
-                <UploadCloud size={16} /> Choose .tex file
+                <Upload size={15} strokeWidth={1.75} /> Choose .tex file
               </Button>
-              <span className="text-sm text-muted-foreground">or paste the LaTeX below</span>
+              <span className="text-[13.5px] text-muted-foreground">or paste the LaTeX below</span>
               <input ref={fileInput} type="file" accept=".tex,text/plain" onChange={selectFile} className="hidden" />
             </div>
-            <textarea required value={content} onChange={(event) => setContent(event.target.value)} rows={14} placeholder={"\\\\documentclass{article}\n\\\\begin{document}\nYour resume...\n\\\\end{document}"} className="w-full resize-y rounded-xl border border-border bg-background px-3 py-2.5 font-mono text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-accent" />
-            {error && <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-300">{error}</p>}
-            {message && <p role="status" className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">{message}</p>}
-            <Button disabled={busy}>{busy ? "Uploading..." : "Upload base resume"}</Button>
+            <Textarea required aria-label="LaTeX source" value={content} onChange={(event) => setContent(event.target.value)} rows={16} spellCheck="false" placeholder={"\\documentclass{article}\n\\begin{document}\nYour resume…\n\\end{document}"} className="resize-y" />
+            <Notice tone="error">{error}</Notice>
+            <Notice>{message}</Notice>
+            <Button disabled={busy}>{busy ? "Uploading…" : "Upload base resume"}</Button>
           </form>
-
-          <div className="mt-10 border-t border-border pt-6">
-            <h2 className="text-xl font-semibold">Your resumes</h2>
-            <div className="mt-4 space-y-3">
+          <section aria-labelledby="saved-resumes-heading">
+            <h2 id="saved-resumes-heading" className="border-b border-foreground pb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Saved · {resumes.length}</h2>
+            <ul className="divide-y divide-border border-b border-border">
               {resumes.map((resume) => (
-                <div key={resume.id} className="flex items-center justify-between rounded-xl border border-border bg-background/70 px-4 py-3">
-                  <button type="button" onClick={() => navigate(`/resume-catalog/${resume.id}`)} className="text-left">
-                    <p className="font-semibold">{resume.name} {resume.isActive && <span className="ml-2 rounded-full bg-accent/15 px-2 py-1 text-xs text-accent">Active</span>}</p>
-                    <p className="text-sm text-muted-foreground">{formatSize(resume.sizeBytes)} · {new Date(resume.createdAt).toLocaleDateString()}</p>
-                  </button>
-                  <button type="button" disabled={busy} onClick={() => removeResume(resume.id)} className="text-sm font-semibold text-accent hover:underline">Remove</button>
-                </div>
+                <li key={resume.id} className="flex items-start justify-between gap-4 py-4">
+                  <Link to={`/resume-catalog/${resume.id}`} className="group min-w-0">
+                    <p className="flex flex-wrap items-baseline gap-x-2 font-serif text-xl font-medium">
+                      <span className="link-rule">{resume.name}</span>
+                      {resume.isActive && <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">Active</span>}
+                    </p>
+                    <p className="mt-1 font-mono text-[12px] text-muted-foreground">{formatSize(resume.sizeBytes)} · {formatDate(resume.createdAt)}</p>
+                  </Link>
+                  <div className="mt-1 flex shrink-0 items-center gap-4">
+                    <button type="button" disabled={busy} onClick={() => removeResume(resume.id)} className="text-[13.5px] text-muted-foreground transition-colors hover:text-accent disabled:opacity-50">Remove</button>
+                    <Link to={`/resume-catalog/${resume.id}`} aria-label={`Open ${resume.name}`} className="text-muted-foreground hover:text-foreground"><ArrowRight size={16} strokeWidth={1.75} /></Link>
+                  </div>
+                </li>
               ))}
-              {!resumes.length && <p className="text-sm text-muted-foreground">No base resumes uploaded yet.</p>}
-            </div>
-          </div>
+              {!resumes.length && <li className="py-4 font-serif text-[17px] italic text-muted-foreground">No resumes uploaded yet.</li>}
+            </ul>
+          </section>
         </div>
-      </section>
+      </div>
     </main>
   );
 }

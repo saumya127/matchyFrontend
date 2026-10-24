@@ -1,59 +1,38 @@
-import { ArrowRight, FileCode2, KeyRound } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { resumeToolsInDevelopment } from "../lib/features.js";
 
+const DESK_LINKS = [
+  { to: "/resume-catalog", title: "Resumes", text: "Keep your LaTeX resumes here, ready to tailor." },
+  { to: "/configure-keys", title: "API keys", text: "Connect your own AI key. It’s encrypted before it’s stored." },
+];
+
+// The "Your desk" side column on the openings page.
 export function ResumeWorkspace() {
-  const navigate = useNavigate();
-
   return (
-    <div className="rounded-[2rem] border border-dashed border-border bg-card/60 p-6 shadow-xl shadow-primary/10 sm:p-8">
-      <div className="flex items-start gap-4">
-        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent">
-          <FileCode2 size={22} />
-        </div>
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">
-            Resume workspace
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold">
-            Bring your resume to Matchy.
-          </h2>
-          <p className="mt-2 max-w-2xl text-muted-foreground">
-            Paste your LaTeX resume here or upload it when the resume
-            workspace is ready. This placeholder will be connected to
-            job-specific tailoring next.
-          </p>
-        </div>
+    <aside aria-labelledby="desk-heading" className="lg:sticky lg:top-8 lg:self-start">
+      <h2 id="desk-heading" className="border-b border-foreground pb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Your desk</h2>
+      <ul className="divide-y divide-border border-b border-border">
+        {DESK_LINKS.map((link) => (
+          <li key={link.to}>
+            <Link to={link.to} className="group flex items-start justify-between gap-4 py-4">
+              <span>
+                <span className="flex items-baseline gap-2 font-serif text-xl font-medium">
+                  {link.title}
+                  {resumeToolsInDevelopment && <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent">Soon</span>}
+                </span>
+                <span className="mt-1 block text-[13.5px] leading-snug text-muted-foreground">{link.text}</span>
+              </span>
+              <ArrowRight size={16} strokeWidth={1.75} className="mt-1.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-foreground" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-8 bg-muted px-5 py-5">
+        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">Coming next</p>
+        <p className="mt-2 font-serif text-[19px] font-medium leading-snug">One-click resume tailoring</p>
+        <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">Pick an opening and Matchy rewrites your resume for that role. Until then, apply straight from the list.</p>
       </div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <button
-          type="button"
-          onClick={() => navigate("/configure-keys")}
-          className="group flex min-h-32 items-center justify-between rounded-xl border border-border bg-background/70 p-5 text-left transition hover:border-accent hover:bg-accent/5"
-        >
-          <span className="flex items-center gap-4">
-            <KeyRound className="shrink-0 text-accent" size={26} />
-            <span>
-              <span className="block text-lg font-semibold">Click here to configure your API keys</span>
-              <span className="mt-1 block text-sm text-muted-foreground">Connect the services you use.</span>
-            </span>
-          </span>
-          <ArrowRight className="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1" size={20} />
-        </button>
-        <button
-          type="button"
-          onClick={() => navigate("/resume-catalog")}
-          className="group flex min-h-32 items-center justify-between rounded-xl border border-border bg-background/70 p-5 text-left transition hover:border-accent hover:bg-accent/5"
-        >
-          <span className="flex items-center gap-4">
-            <FileCode2 className="shrink-0 text-accent" size={26} />
-            <span>
-              <span className="block text-lg font-semibold">Click here to paste your resume</span>
-              <span className="mt-1 block text-sm text-muted-foreground">Add a resume to your catalog.</span>
-            </span>
-          </span>
-          <ArrowRight className="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1" size={20} />
-        </button>
-      </div>
-    </div>
+    </aside>
   );
 }
