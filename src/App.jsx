@@ -10,6 +10,8 @@ import InDevelopmentPage from "./pages/in-development-page.jsx";
 import AdminSyncPage from "./pages/admin-sync-page.jsx";
 import BuyMeACoffeePage from "./pages/buy-me-a-coffee-page.jsx";
 import ReportIssuePage from "./pages/report-issue-page.jsx";
+import AboutPage from "./pages/about-page.jsx";
+import TermsOfServicePage from "./pages/terms-of-service-page.jsx";
 import { ProtectedRoute } from "./components/protected-route.jsx";
 import { SiteFooter } from "./components/site-footer.jsx";
 import { DeveloperNote } from "./components/developer-note.jsx";
@@ -61,6 +63,8 @@ export default function App() {
         <Route path="/" element={<HomePage {...themeProps} />} />
         <Route path="/buy-me-a-coffee" element={<BuyMeACoffeePage {...themeProps} />} />
         <Route path="/report-issue" element={<ReportIssuePage {...themeProps} />} />
+        <Route path="/about" element={<AboutPage {...themeProps} />} />
+        <Route path="/terms-of-service" element={<TermsOfServicePage {...themeProps} />} />
         <Route path="/admin/user/:adminSecret" element={<AdminSyncPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage {...themeProps} />} />

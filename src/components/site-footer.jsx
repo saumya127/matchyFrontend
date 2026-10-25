@@ -4,12 +4,12 @@ import { Link } from "react-router-dom";
 export function SiteFooter({ onOpenNote }) {
   return (
     <footer className="mt-20 border-t border-border">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-6 text-[13px] text-muted-foreground sm:px-8">
-        <p>
+      <div className="mx-auto flex max-w-6xl flex-col items-start gap-5 px-4 py-6 text-[13px] text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-8 sm:gap-y-3 sm:px-8">
+        <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <span className="font-serif text-[15px] font-semibold text-foreground">
             Matchy
           </span>
-          <span className="mx-2">·</span>
+          <span aria-hidden className="hidden sm:inline">·</span>
           <button
             type="button"
             onClick={onOpenNote}
@@ -17,15 +17,23 @@ export function SiteFooter({ onOpenNote }) {
           >
             Read the note
           </button>
-          <span className="mx-2">·</span>
+          <span aria-hidden className="hidden sm:inline">·</span>
           <Link to="/buy-me-a-coffee" className="link-rule text-foreground">
             Buy me a coffee
           </Link>
-          <span className="mx-2">·</span>
+          <span aria-hidden className="hidden sm:inline">·</span>
           <Link to="/report-issue" className="link-rule text-foreground">
             Report an issue
           </Link>
-        </p>
+          <span aria-hidden className="hidden sm:inline">·</span>
+          <Link to="/about" className="link-rule text-foreground">
+            About
+          </Link>
+          <span aria-hidden className="hidden sm:inline">·</span>
+          <Link to="/terms-of-service" className="link-rule text-foreground">
+            Terms
+          </Link>
+        </nav>
         <PageViewCounter />
       </div>
     </footer>
