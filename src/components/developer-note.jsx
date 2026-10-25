@@ -34,7 +34,7 @@ export function DeveloperNote({ open, onClose }) {
         </div>
         <p className="mt-5 text-[14px] text-muted-foreground">Thanks for being here early and helping make Matchy better.</p>
         <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
-          <p className="font-serif text-lg italic">— Devansh Srivastava, Ayosz Deep Mishra, Ankit Singh Lingwal</p>
+          <p className="font-serif text-lg italic">— Devansh Srivastava, Ayosz Deep Mishra, Ankit Singh Lingwal and Sanyam Pandey</p>
           <Button type="button" onClick={onClose}>Continue to Matchy</Button>
         </div>
       </div>
