@@ -24,7 +24,7 @@ export function DeveloperNote({ open, onClose }) {
           Matchy is still being built.
         </h2>
         <div className="mt-5 space-y-3.5 text-[15.5px] leading-relaxed">
-          <p>Hi, We're a team. Thank you for trying Matchy while I build it piece by piece.</p>
+          <p>Hi, I'm Saumya Dubey. Thank you for trying Matchy while I build it piece by piece.</p>
           <p>Matchy is still under development, so a few things might break from time to time. I’ll keep improving the rough edges, but I can assure you that the job openings are verified and the jobs list itself will remain reliable.</p>
         </div>
         <div className="mt-6 border-y border-border py-5">
@@ -34,7 +34,7 @@ export function DeveloperNote({ open, onClose }) {
         </div>
         <p className="mt-5 text-[14px] text-muted-foreground">Thanks for being here early and helping make Matchy better.</p>
         <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
-          <p className="font-serif text-lg italic">— Devansh Srivastava, Ayosz Deep Mishra, Ankit Singh Lingwal and Sanyam Pandey</p>
+          <p className="font-serif text-lg italic">— Saumya Dubey</p>
           <Button type="button" onClick={onClose}>Continue to Matchy</Button>
         </div>
       </div>
